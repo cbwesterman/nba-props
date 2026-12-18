@@ -1,5 +1,4 @@
 from nba_api.stats.endpoints import leaguegamelog
-import pandas as pd
 
 
 def fetch_season(season):
@@ -10,7 +9,7 @@ def fetch_season(season):
 
     return df
 
-
+# TODO: 5 neutral-site games (both MATCHUPs use "@") are dropped by the "vs." filter. Decide: drop, pick home, or neutral_site flag.
 def build_games(df, season):
     """One row per game: game_id, game_date, season, home_team, away_team."""
 
@@ -41,5 +40,4 @@ def build_player_game_stats(df):
 if __name__ == "__main__":
     season = "2024-25"
     df = fetch_season(season)
-    # TODO: 5 neutral-site games (both MATCHUPs use "@") are dropped by the "vs." filter. Decide: drop, pick home, or neutral_site flag.
     games = build_games(df, season)
