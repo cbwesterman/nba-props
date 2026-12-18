@@ -1,3 +1,4 @@
 .venv/
 nba.duckdb
 __pycache__/
+.vscode/
