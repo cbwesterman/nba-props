@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS games (
     season VARCHAR,
     home_team VARCHAR,
     away_team VARCHAR,
+    neutral_site BOOLEAN,
     PRIMARY KEY (game_id)
 );
 """)

@@ -1,4 +1,5 @@
 from nba_api.stats.endpoints import leaguegamelog
+import pandas as pd
 
 
 def fetch_season(season):
@@ -9,19 +10,30 @@ def fetch_season(season):
 
     return df
 
-# TODO: 5 neutral-site games (both MATCHUPs use "@") are dropped by the "vs." filter. Decide: drop, pick home, or neutral_site flag.
+
 def build_games(df, season):
-    """One row per game: game_id, game_date, season, home_team, away_team."""
+    """One row per game: game_id, game_date, season, home_team, away_team, neutral_site."""   # CHANGED
 
     home_rows = df[df["MATCHUP"].str.contains("vs.", regex=False)]
-    games = home_rows.drop_duplicates(subset="GAME_ID").copy()
+    normal_games = home_rows.drop_duplicates(subset="GAME_ID").copy()
 
-    parts = games["MATCHUP"].str.split(" vs. ")
-    games["home_team"] = parts.str[0]
-    games["away_team"] = parts.str[1]
+    parts = normal_games["MATCHUP"].str.split(" vs. ")
+    normal_games["home_team"] = parts.str[0]
+    normal_games["away_team"] = parts.str[1]
+    normal_games["neutral_site"] = False
+
+    neutral_rows = df[~df["GAME_ID"].isin(normal_games["GAME_ID"])]
+    neutral_games = neutral_rows.drop_duplicates(subset="GAME_ID").copy()
+
+    parts = neutral_games["MATCHUP"].str.split(" @ ")
+    neutral_games["away_team"] = parts.str[0]
+    neutral_games["home_team"] = parts.str[1]
+    neutral_games["neutral_site"] = True
+
+    games = pd.concat([normal_games, neutral_games], ignore_index=True)
+
     games["season"] = season
-
-    games = games[["GAME_ID", "GAME_DATE", "season", "home_team", "away_team"]]
+    games = games[["GAME_ID", "GAME_DATE", "season", "home_team", "away_team", "neutral_site"]]
     games = games.rename(columns={"GAME_ID": "game_id", "GAME_DATE": "game_date"})
 
     return games
@@ -41,3 +53,6 @@ if __name__ == "__main__":
     season = "2024-25"
     df = fetch_season(season)
     games = build_games(df, season)
+    print(games.shape)
+    print(games["game_id"].is_unique)
+    print(games["neutral_site"].sum())
