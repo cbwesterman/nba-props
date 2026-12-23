@@ -41,7 +41,12 @@ def build_games(df, season):
 
 def build_players(df):
     """One row per player: player_id, player_name."""
-    # next step
+
+    players = df.drop_duplicates(subset="PLAYER_ID")
+    players = players[["PLAYER_ID", "PLAYER_NAME"]]
+    players = players.rename(columns={"PLAYER_ID": "player_id", "PLAYER_NAME": "player_name"})
+
+    return players
 
 
 def build_player_game_stats(df):
@@ -53,6 +58,7 @@ if __name__ == "__main__":
     season = "2024-25"
     df = fetch_season(season)
     games = build_games(df, season)
-    print(games.shape)
-    print(games["game_id"].is_unique)
-    print(games["neutral_site"].sum())
+    players = build_players(df)
+    print(players.shape)
+    print(players["player_id"].is_unique)
+    print(players.columns.tolist())
