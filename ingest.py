@@ -12,7 +12,7 @@ def fetch_season(season):
 
 
 def build_games(df, season):
-    """One row per game: game_id, game_date, season, home_team, away_team, neutral_site."""   # CHANGED
+    """One row per game: game_id, game_date, season, home_team, away_team, neutral_site."""
 
     home_rows = df[df["MATCHUP"].str.contains("vs.", regex=False)]
     normal_games = home_rows.drop_duplicates(subset="GAME_ID").copy()
